@@ -1,0 +1,28 @@
+services:
+  ai_service:
+    build: ./ai_service
+    container_name: ai_service
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source for easier development/debugging if needed, 
+      # though the build copies it in.
+      # We exclude the venv or __pycache__ if we were being strict, 
+      # but for this simple setup it's fine.
+      - ./ai_service:/app
+    restart: unless-stopped
+
+  ui_service:
+    build: ./ui_service
+    container_name: ui_service
+    ports:
+      - "5000:5000"
+    environment:
+      - AI_SERVICE_URL=http://ai_service:8000/detect
+      - OUTPUT_FOLDER=/app/output
+    volumes:
+      - ./ui_service:/app
+      - ./output:/app/output
+    depends_on:
+      - ai_service
+    restart: unless-stopped
